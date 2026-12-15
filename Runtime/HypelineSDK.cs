@@ -79,7 +79,7 @@ namespace MuxyHypeline
 
         public GameActionCategory Category = GameActionCategory.Neutral;
         public GameActionState State = GameActionState.Unavailable;
-        [Range(1, 5)] public int Impact;
+        [Range(0, 5)] public int Impact;
         public string Name;
         public string Description;
         public string Icon;

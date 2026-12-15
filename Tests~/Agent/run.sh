@@ -129,6 +129,18 @@ public static class Fixture
         AssetDatabase.SaveAssets();
     }
 
+    public static void CheckImpactTiers()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/Main.unity", OpenSceneMode.Single);
+        var manager = Object.FindObjectOfType<MuxyHypelineManager>();
+        if (manager.FindGameAction("zero").Impact != 0 || manager.FindGameAction("to-zero").Impact != 0
+            || manager.FindGameAction("keep-five").Impact != 5 || manager.FindGameAction("default").Impact != 1)
+            throw new System.Exception("Editor setup changed an omitted tier or dropped an explicit zero");
+        var field = typeof(MuxyHypeline.GameAction).GetField("Impact");
+        var range = (RangeAttribute)System.Attribute.GetCustomAttribute(field, typeof(RangeAttribute));
+        if (range.min != 0 || range.max != 5) throw new System.Exception("Inspector must offer tiers 0 through 5");
+    }
+
     public static void CheckObjectHandler()
     {
         EditorSceneManager.OpenScene("Assets/Scenes/Main.unity", OpenSceneMode.Single);
@@ -453,3 +465,22 @@ job doctorproduction '{"tool":"doctor","scene":"Assets/Scenes/Main.unity","offli
 check doctorproduction 0 '
 expect(r["stage"] == "production" and "sandbox_stage" not in codes and "staging_stage" not in codes, "doctor still reports a non-production stage")'
 echo "PASS retired sandbox stage"
+
+# Reload between jobs so this checks saved values and prefab overrides.
+job tiers '{"tool":"setup","scene":"Assets/Scenes/Main.unity","actions":[
+  {"id":"zero","name":"Zero","impact":0},{"id":"to-zero","name":"To zero","impact":5},
+  {"id":"keep-five","name":"Keep five","impact":5},{"id":"default","name":"Default"}]}'
+check tiers 0 'expect(r["sceneSaved"], "tiers not saved")'
+job edittiers '{"tool":"setup","scene":"Assets/Scenes/Main.unity","actions":[
+  {"id":"to-zero","impact":0},{"id":"keep-five"},{"id":"zero","impact":0}]}'
+check edittiers 0 'expect(r["changed"] == ["Action to-zero"], "unexpected tier edits: %s" % r["changed"])'
+job repeattiers "$(cat "$WORK/edittiers.job.json")"
+check repeattiers 0 'expect(not r["sceneSaved"], "identical tier edit changed the scene")'
+job invalidtiers '{"tool":"setup","scene":"Assets/Scenes/Main.unity","actions":[
+  {"id":"zero","impact":-1},{"id":"keep-five","impact":6}]}'
+check invalidtiers 1 'expect(errors == ["invalid_action_number"] * 2 and not r["sceneSaved"], "invalid tiers accepted")'
+job doctortiers '{"tool":"doctor","scene":"Assets/Scenes/Main.unity","offline":true}'
+check doctortiers 0 'expect("action_impact" not in codes, "valid zero was flagged")'
+unity checktiers -quit -executeMethod Fixture.CheckImpactTiers
+[ "$STATUS" = 0 ] || { echo "FAIL checktiers: see $WORK/checktiers.log" >&2; exit 1; }
+echo "PASS explicit and omitted impact tiers"

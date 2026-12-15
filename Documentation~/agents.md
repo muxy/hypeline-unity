@@ -218,10 +218,15 @@ Only `tool` is required. Everything else is optional:
 | `allowDirtyScene` | Open Editor only: `true` to save a scene that already has unsaved changes. Without it, setup stops rather than save the developer's work in progress. |
 
 Action fields: `category` is `Neutral`, `Hinder` or `Help`; `state` is `Available`,
-`Unavailable` or `Hidden`; `impact` is 1 to 5; `count` is how many times viewers can use
+`Unavailable` or `Hidden`; `impact` is 0 to 5; `count` is how many times viewers can use
 the action, with 65535 meaning unlimited. A new action defaults to `Neutral`,
 `Available`, impact 1 and unlimited. For an action that already exists, a field you
 leave out keeps its current value.
+
+The broadcaster sets the coin price for each impact tier. An explicit
+`"impact": 0` selects tier 0, which can have a nonzero price. In older setup
+jobs, zero meant “use the default or leave unchanged.” Remove that field from
+those jobs before rerunning them if you want to keep that behavior.
 
 A `handler` binds the action to a method, as the Inspector's dynamic
 `On Game Action Used` binding does. The method must be public, return `void` and take

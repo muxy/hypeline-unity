@@ -67,9 +67,11 @@ namespace MuxyHypeline
         /// <summary>"Available", "Unavailable" or "Hidden". Empty means Available for a new action.</summary>
         public string state = "";
         public string icon = "";
-        /// <summary>1 to 5. Leave it out, or use 0, for 1 on a new action and no change on an
-        /// existing one.</summary>
-        public int impact;
+        // JsonUtility cannot serialize nullable integers. Reserve a value outside
+        // the supported tiers so an explicit zero survives a setup round trip.
+        internal const int UnspecifiedImpact = int.MinValue;
+        /// <summary>0 to 5. Omit to use 1 on creation or keep the existing tier.</summary>
+        public int impact = UnspecifiedImpact;
         /// <summary>How many times viewers can use the action; 65535 is unlimited. Leave it
         /// out, or use a negative value, for unlimited on a new action and no change on an
         /// existing one.</summary>
