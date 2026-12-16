@@ -145,9 +145,10 @@ namespace MuxyHypeline
                     report.Error("invalid_action_category", "Action \"" + id + "\" has the category \"" + action.category + "\".", "Use \"Neutral\", \"Hinder\" or \"Help\".");
                 if (!string.IsNullOrEmpty(action.state) && !TryParseEnum(action.state, out state))
                     report.Error("invalid_action_state", "Action \"" + id + "\" has the state \"" + action.state + "\".", "Use \"Available\", \"Unavailable\" or \"Hidden\".");
-                if (action.impact < 0 || action.impact > 5 || action.count > GameAction.InfiniteCount)
-                    report.Error("invalid_action_number", "Action \"" + id + "\" has an impact outside 1-5 or a count above " + GameAction.InfiniteCount + ".",
-                        "Use an \"impact\" of 1 to 5 and a \"count\" of 0 to " + GameAction.InfiniteCount + " (" + GameAction.InfiniteCount + " is unlimited).");
+                if ((action.impact != HypelineAgentAction.UnspecifiedImpact && (action.impact < 0 || action.impact > 5))
+                    || action.count > GameAction.InfiniteCount)
+                    report.Error("invalid_action_number", "Action \"" + id + "\" has an impact outside 0-5 or a count above " + GameAction.InfiniteCount + ".",
+                        "Use an \"impact\" of 0 to 5 and a \"count\" of 0 to " + GameAction.InfiniteCount + " (" + GameAction.InfiniteCount + " is unlimited).");
 
                 if (action.handler == null || string.IsNullOrEmpty(action.handler.method)) continue;
                 ResolvedHandler resolved = ResolveHandler(report, scene, id, action.handler);
@@ -384,7 +385,8 @@ namespace MuxyHypeline
                 changed |= SetString(element.FindPropertyRelative("Icon"), action.icon, added);
                 if (added || hasCategory) changed |= SetInt(element.FindPropertyRelative("Category"), (int)category);
                 if (added || hasState) changed |= SetInt(element.FindPropertyRelative("State"), (int)state);
-                if (added || action.impact > 0) changed |= SetInt(element.FindPropertyRelative("Impact"), action.impact > 0 ? action.impact : 1);
+                bool hasImpact = action.impact != HypelineAgentAction.UnspecifiedImpact;
+                if (added || hasImpact) changed |= SetInt(element.FindPropertyRelative("Impact"), hasImpact ? action.impact : 1);
                 if (added || action.count >= 0) changed |= SetInt(element.FindPropertyRelative("Count"), action.count >= 0 ? action.count : GameAction.InfiniteCount);
 
                 if (added) report.created.Add("Action " + id);

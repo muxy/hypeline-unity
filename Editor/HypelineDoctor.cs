@@ -221,8 +221,8 @@ namespace MuxyHypeline
                 }
 
                 int impact = action.FindPropertyRelative("Impact").intValue;
-                if (impact < 1 || impact > 5)
-                    report.Warning("action_impact", "Viewer action \"" + id + "\" has Impact " + impact + ".", "Set Impact to 1-5.");
+                if (impact < 0 || impact > 5)
+                    report.Warning("action_impact", "Viewer action \"" + id + "\" has Impact " + impact + ".", "Set Impact to 0-5.");
 
                 if (string.IsNullOrWhiteSpace(action.FindPropertyRelative("Name").stringValue))
                     report.Warning("action_without_name", "Viewer action \"" + id + "\" has no name for viewers to see.", "Set its Name.");
